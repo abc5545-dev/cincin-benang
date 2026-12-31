@@ -1,0 +1,21 @@
+name: Render Blender
+on:
+  workflow_dispatch:
+  push:
+    paths: ['blender/**']
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg
+      - run: |
+          blender -b --python-exit-code 1 -P blender/tes.py
+          ffmpeg -y -framerate 24 -i out/%04d.png -pix_fmt yuv420p tes.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video-tes
+          path: tes.mp4
